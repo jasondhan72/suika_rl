@@ -80,13 +80,11 @@ Flag	Description
 --timesteps	Number of environment steps
 --model	Policy architecture preset
 --bins	Discretization for action space
---gamma	Discount factor
---seed	RNG seed
 
 🎮 Evaluating a Trained Agent
 bash
 Copy code
-python -m suika.agents.evaluate --model_path models/small_bins_1M.pt
+python -m suika.agents.evaluate --model models/small_bins_1M.pt
 📊 Visualizing Training
 If you logged results (e.g., using a CSV logger), you can visualize them:
 
