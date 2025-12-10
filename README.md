@@ -34,14 +34,23 @@ This repository contains a full reinforcement learning framework for training an
 
 suika/
 │
+
 ├── suika/ # Main environment + game logic
+
 │ ├── suika_env/ # Environment implementation
+
 │ ├── agents/ # scripts for learning/heuristic agents
+
 │ │ ├── learn.py # Main training script
+
 │ │ ├── evaluate_model.py # Evaluation script
+
 ├── data_viz/ # Plots + logs (ignored)
+
 │ ├── viz.py # script for generating basic visualizations
+
 ├── README.md
+
 └── requirements.txt
 
 yaml
