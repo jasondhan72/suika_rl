@@ -33,6 +33,17 @@ class SuikaEnv(gym.Env):
     metadata = {"render_modes": ["human", "none", "rgb_array"], "render_fps": 30}
 
     def __init__(self, width: float = 6.4, height: float = 9.6, render_mode: Optional[str] = None, limit: Optional[int] = None, obs_mode: str = "bins", num_bins: int = 8, seed = None):
+        """Initialize instant of Suika Gym Env
+        
+        @params
+            -width: width of suika container
+            -height: height of suika container
+            -render_mode: human, rgb_array, None
+            -limit: limit number of bodies recorded
+            -obs_mode: input space can be purely bodies or bins
+            -num_bins: numbers of bins to split container space if using bins obs_mode
+            -seed: set seed for random number generation"""
+
         self.render_mode = render_mode
         self._width = width
         self._height = height
@@ -105,12 +116,23 @@ class SuikaEnv(gym.Env):
 
 
     def _set_next_fruit_size(self):
+        """ 
+        Sets next fruit size based on self._rand
+        """
         self._next_fruit_size = int(self._rand() * 5)
 
     def calculate_score(self):
+        """
+        Calculates and sets total score of game
+        """
         self._score = sum(self._fruit_sizes[i]["scoreValue"] * count for i, count in enumerate(self._fruits_merged))
 
     def seed(self, seed=None):
+        """
+        Set random number generation based on seed
+        
+        :param seed: seed for rng
+        """
         if seed is None:
             seed = np.random.randint(2**32 - 1)
 
@@ -119,7 +141,13 @@ class SuikaEnv(gym.Env):
 
         return self._seed
 
-    def reset(self, seed: Optional[int] = None, options: Optional[dict] = None):
+    def reset(self, seed: Optional[int] = None):
+        """
+        Reset game back to starting position
+        
+        :param seed: set seed for rng
+        """
+
         self._space = pymunk.Space()
         self._space.gravity = (0, -10)
         self._space.on_collision(
@@ -164,6 +192,9 @@ class SuikaEnv(gym.Env):
         return obs, info
 
     def _create_bounds(self):
+        """
+        Creates boundaries of container
+        """
         thickness = 0.05
         static_body = self._space.static_body
         # floor
@@ -186,6 +217,17 @@ class SuikaEnv(gym.Env):
         self._bounds.append(right)
 
     def _add_fruit(self, x: float, size_index: int, y: float = None):
+        """
+        Drops/adds fruit at location selected
+
+
+        :param x: x location of fruit
+        :type x: float
+        :param size_index: size/type of fruit
+        :type size_index: int
+        :param y: y lovation of fruit
+        :type y: float
+        """
         r = self._fruit_sizes[size_index]["radius"]
         if y is None:
             y = self._height - r - 0.1
@@ -203,6 +245,10 @@ class SuikaEnv(gym.Env):
         return body
 
     def begin(self, arbiter, space, data):
+        """
+        Collision handler for bodies in pymunk. Merges if fruit of same type collide.
+        """
+
         a_shape, b_shape = arbiter.shapes
         b1, b2 = id(a_shape.body), id(b_shape.body)
 
@@ -241,6 +287,17 @@ class SuikaEnv(gym.Env):
 
 
     def step(self, action_x: float, dt: float = 1/60.0, max_substeps: int = 300):
+        """
+        Step for gym environment. Drops fruit at action x, Simulates physics, Return observation and info
+        
+        :param action_x: x location of fruit drop
+        :type action_x: float
+        :param dt: speed at which to simulate physics
+        :type dt: float
+        :param max_substeps: max number of steps of physics simulation before returning observation
+        :type max_substeps: int
+        """
+
         if self._state != "READY":
             return self._get_observation(), 0.0, True, False, {}
 
@@ -281,6 +338,10 @@ class SuikaEnv(gym.Env):
         return obs, reward, terminated, truncated, info
 
     def render(self):
+        """
+        Renders game depending on render_mode (visual for human and rgb values for storing videos)
+        """
+
         if self.render_mode != "human" and self.render_mode != "rgb_array":
             return
         
@@ -323,6 +384,10 @@ class SuikaEnv(gym.Env):
             return frame
 
     def _get_observation(self):
+        """
+        Retrieves observation based on obs_mode
+        """
+
         if self._obs_mode == "bins" or self._obs_mode == "big_bins" or self._obs_mode=="small_bins":
             return self._get_obs_bins()
         elif self._obs_mode == "bodies":
@@ -331,6 +396,9 @@ class SuikaEnv(gym.Env):
             return self._get_obs_none()
         
     def _get_obs_bins(self):
+        """
+        Calculates top fruits of each bin for obs_mode == bins
+        """
         bins = np.full((self._num_bins * 3), -1.0, dtype=np.float64)
         bin_width = self._width / self._num_bins
         for body in self._bodies:
@@ -357,6 +425,9 @@ class SuikaEnv(gym.Env):
         return obs.astype(np.float32)
     
     def _get_obs_bodies(self):
+        """
+        Finds top self._limit bodies for obs_mode == bodies
+        """
         bodies_info = []
         sorted_bodies = sorted(self._bodies, key=lambda b: b.position.y, reverse=True)
         for body in sorted_bodies:
@@ -392,6 +463,9 @@ class SuikaEnv(gym.Env):
         return obs.astype(np.float32)
 
     def _get_obs_none(self):
+        """
+        Returns top fruit of bins without heuristic features
+        """
         bins = np.full((self._num_bins * 3), -1.0, dtype=np.float64)
         bin_width = self._width / self._num_bins
         for body in self._bodies:
@@ -410,6 +484,10 @@ class SuikaEnv(gym.Env):
         return np.array(bins, dtype=np.float64)
 
     def _get_info(self):
+        """
+        Retrieves information for tracking rewards
+        """
+
         info = {
             "total_score": self._score, 
             "state": self._state,
@@ -421,6 +499,14 @@ class SuikaEnv(gym.Env):
         return info
 
     def _get_reward(self, terminated: bool):
+        """
+        Calculates reward based on score and heuristic features
+        
+        :param self: Description
+        :param terminated: if game over, return -1
+        :type terminated: bool
+        """
+
         if terminated:
             return -1.0
         

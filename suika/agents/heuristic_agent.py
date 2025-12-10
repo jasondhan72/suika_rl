@@ -23,6 +23,10 @@ fruit_sizes = [
 ]
 
 def parse_observation(observation):
+    """
+    Parses observation (numpy array) into list of Bodies (fruits) 
+    """
+
     parsed = {}
     parsed["bins"] = []
     for i in range(NUM_BINS):
@@ -33,13 +37,21 @@ def parse_observation(observation):
             continue
         bin_body = Body(x, y, r)
         parsed["bins"].append(bin_body)
+    
+    return parsed
 
     
 def random_decision(obsersation):
+    """
+    generates random decision
+    """
     move = rand.random() * WIDTH
     return move
 
 def heuristic_decision(observation):
+    """
+    If using heuristic, calculates next drop action based on available merges/locations of larger fruits
+    """
     bins = parse_observation(observation)
     if not bins:
         return 0.5
@@ -72,11 +84,11 @@ def compute_ci(data, confidence=0.95):
 
 def evaluate(decision_fn, n_eval_episodes=1000, output_csv="eval_results.csv"):
     """
-    Evaluate a trained PPO model and compute statistics.
-    - model_path: path to .zip checkpoint
-    - env_fn: callable that returns a fresh environment instance
-    - n_eval_episodes: how many episodes to run
-    - deterministic: whether to use deterministic policy
+    evaluate model performance over n episodes
+    
+    :param decision_fn: function for determining decision
+    :param n_eval_episodes: number of episodes to evaluate over
+    :param output_csv: output filename/location
     """
     env = SuikaEnv(render_mode="none", num_bins=16)
 
