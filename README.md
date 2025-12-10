@@ -1,4 +1,3 @@
-# suika_rl
 # Suika RL 🍉  
 Reinforcement Learning Agents for the Suika / Watermelon Game
 
