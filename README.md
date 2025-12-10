@@ -9,9 +9,7 @@ This repository contains a full reinforcement learning framework for training an
 
 ### 🧠 Reinforcement Learning
 - Proximal Policy Optimization (PPO) implementation  
-- Support for discrete and continuous action spaces  
-- Configurable training parameters  
-- Optional rollout storage, batching, and advantage estimators  
+- Some configurable training parameters 
 
 ### 🎮 Custom Environment
 - Custom Suika / Watermelon game environment  
@@ -23,7 +21,6 @@ This repository contains a full reinforcement learning framework for training an
 - Training curves (reward, value loss, KL, entropy, etc.)  
 - Episode rollout visualization  
 - Support for model checkpoints  
-- Automatic evaluation mode  
 
 ### 🔧 Engineering
 - Modular architecture  
@@ -35,21 +32,15 @@ This repository contains a full reinforcement learning framework for training an
 
 ## 📁 Project Structure
 
-suika_rl/
+suika/
 │
 ├── suika/ # Main environment + game logic
-│ ├── env/ # Environment implementation
-│ ├── agents/ # PPO, policy networks, rollout buffer
-│ ├── utils/ # Logging, metrics, helpers
-│ └── ...
-│
-├── scripts/
-│ ├── train.py # Main training script
-│ ├── evaluate.py # Evaluation script
-│ └── visualize.py # Visualization utilities
-│
-├── models/ # Saved model checkpoints (ignored in .gitignore)
-├── results/ # Plots + logs (ignored)
+│ ├── suika_env/ # Environment implementation
+│ ├── agents/ # scripts for learning/heuristic agents
+│ │ ├── learn.py # Main training script
+│ │ ├── evaluate_model.py # Evaluation script
+├── data_viz/ # Plots + logs (ignored)
+│ ├── viz.py # script for generating basic visualizations
 ├── README.md
 └── requirements.txt
 
